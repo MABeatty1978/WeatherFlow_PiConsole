@@ -53,7 +53,7 @@ class SunriseSunsetPanel(panelTemplate):
                 start_x = self.app.astro.night[1]
                 width   = self.app.astro.night[2] - self.app.astro.night[1]
                 with self.ids['day_night_bar'].canvas.after:
-                    Color(100 / 255, 100 / 255, 100 / 255, 1)
+                    Color(36 / 255, 48 / 255, 74 / 255, 1)
                     self.ids['day_night_bar'].night_bar = Rectangle(pos=(self.ids['day_night_bar'].x + start_x * self.ids['day_night_bar'].width,
                                                                          self.ids['day_night_bar'].y),
                                                                     size=(self.ids['day_night_bar'].width * width,
@@ -62,7 +62,7 @@ class SunriseSunsetPanel(panelTemplate):
                 start_x = self.app.astro.twilight[1]
                 width   = self.app.astro.twilight[2] - self.app.astro.twilight[1]
                 with self.ids['day_night_bar'].canvas.after:
-                    Color(29 / 255, 74 / 255, 87 / 255, 1)
+                    Color(70 / 255, 92 / 255, 150 / 255, 1)
                     self.ids['day_night_bar'].day_bar = Rectangle(pos=(self.ids['day_night_bar'].x + start_x * self.ids['day_night_bar'].width,
                                                                        self.ids['day_night_bar'].y),
                                                                   size=(self.ids['day_night_bar'].width * width,
@@ -71,7 +71,7 @@ class SunriseSunsetPanel(panelTemplate):
                 start_x = self.app.astro.daylight[1]
                 width   = self.app.astro.daylight[2] - self.app.astro.daylight[1]
                 with self.ids['day_night_bar'].canvas.after:
-                    Color(0 / 255, 113 / 255, 123 / 255, 1)
+                    Color(76 / 255, 201 / 255, 240 / 255, 1)
                     self.ids['day_night_bar'].day_bar = Rectangle(pos=(self.ids['day_night_bar'].x + start_x * self.ids['day_night_bar'].width,
                                                                        self.ids['day_night_bar'].y),
                                                                   size=(self.ids['day_night_bar'].width * width,

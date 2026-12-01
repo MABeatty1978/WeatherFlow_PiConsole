@@ -22,90 +22,115 @@
 
     ## Panel background and title
     PanelBackground:
-        _panelTitle: 'Solar  [size=' + str(int(self.ids.Title.font_size*0.8)) + ']|[/size]  UV'
+        _panelTitle: 'Solar & UV'
+        _accent: T_AMBER
         _panelStatus: app.CurrentConditions.Status['sky_last_sample'] if app.config['Station']['SkyID'] else app.CurrentConditions.Status['tempest_last_sample']
-
-    # Day/night bar
-    BoxLayout:
-        id: day_night_bar
-        pos_hint: {'x': 13/262, 'y': 96/202}
-        size_hint: [236/262, 10/202]
-
-    ## Sun icon
-    BoxLayout:
-        pos_hint: {'x': 13/262, 'y': 94/202}
-        size_hint: [236/262, 14/202]
-        canvas.after:
-            Color:
-                rgba: [230/255,75/255,36/255,app.CurrentConditions.Astro['sunIcon'][1]]
-            Line:
-                width: 1.2 * app.scaleFactor
-                rectangle: [self.x + app.CurrentConditions.Astro['sunIcon'][2]*self.width, self.y, 1, self.height]
-    Image:
-        source: 'icons/misc/' + app.CurrentConditions.Astro['sunIcon'][0] + app.scaleSuffix
-        pos_hint: {'x': (4+app.CurrentConditions.Astro['sunIcon'][2]*236)/262, 'y': 92/202}
-        size_hint: (18/262, 18/202)
-        fit_mode: 'contain'
 
     ## Solar radiation
     TitleField:
         text: 'Radiation'
-        pos_hint: {'x': 3/262, 'y': 166/202}
-        size_hint_x: (105/262)
+        pos_hint: {'x': 4/262, 'y': 160/202}
+        size_hint_x: (112/262)
     MediumField:
-        text: app.CurrentConditions.Obs['Radiation'][0] + app.CurrentConditions.Obs['Radiation'][1]
-        pos_hint: {'x': 3/262, 'y': 138/202}
-        size_hint_x: (105/262)
+        text: app.CurrentConditions.Obs['Radiation'][0] + '[size=' + str(int(self.font_size*0.7)) + '][color=' + T_MUTED + ']' + app.CurrentConditions.Obs['Radiation'][1] + '[/color][/size]'
+        pos_hint: {'x': 4/262, 'y': 137/202}
+        size_hint_x: (112/262)
 
     ## UV Index
     TitleField:
         text: 'UV Index'
-        pos_hint: {'x': 125/262, 'y': 166/202}
-        size_hint_x: (120/262)
+        pos_hint: {'x': 128/262, 'y': 160/202}
+        size_hint_x: (126/262)
     MediumField:
         text: app.CurrentConditions.Obs['UVIndex'][0]
-        pos_hint: {'x': 125/262, 'y': 138/202}
-        size_hint_x: (40/262)
+        pos_hint: {'x': 128/262, 'y': 137/202}
+        size_hint_x: (44/262)
     TitleField:
+        font_name: 'fonts/Inter-SemiBold.ttf'
+        font_size: dp(11.5*app.scaleFactor)
         text: app.CurrentConditions.Obs['UVIndex'][2]
-        pos_hint: {'x': 170/262, 'y': 140/202}
-        size_hint_x: (75/262)
-        color: utils.rgba('#000000ff')
+        pos_hint: {'x': 174/262, 'y': 138.5/202}
+        size_hint: (76/262, 15/202)
+        color: utils.rgba(T_ON_ACCENT)
         canvas.before:
             Color:
-                rgba: utils.rgba(root.uvBackground) if root.uvBackground != '-' else utils.rgba('000000ff')
-            RoundedRectangle:
-                pos: [self.pos[0],self.pos[1]-4*app.scaleFactor]
-                size: (self.width,self.height+8*app.scaleFactor)
-                radius: [5,]
+                rgba: utils.rgba(root.uvBackground) if root.uvBackground != '-' else (0, 0, 0, 0)
+            SmoothRoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [self.height/2]
 
-    ## Sunrise time
+    ## Sunrise / sunset labels
     TitleField:
         text: 'Sunrise'
         pos_hint: {'x': 13/262, 'y': 113/202}
-        size_hint: (55/262, 17/202)
+        size_hint: (80/262, 13/202)
         text_size: self.size
         halign: 'left'
-    SmallField:
-        text: app.CurrentConditions.Astro['Sunrise'][1]
-        pos_hint: {'x': 13/262, 'y': 73/202}
-        size_hint: (160/262, 17/202)
-        text_size: self.size
-        halign: 'left'
-
-    ## Sunset time
     TitleField:
         text: 'Sunset'
-        pos_hint: {'x': 194/262, 'y': 113/202}
-        size_hint: (55/262, 17/202)
+        pos_hint: {'x': 169/262, 'y': 113/202}
+        size_hint: (80/262, 13/202)
         text_size: self.size
         halign: 'right'
+
+    # Day/night bar (segments are drawn by SunriseSunsetPanel.draw_day_night_bar)
+    BoxLayout:
+        id: day_night_bar
+        pos_hint: {'x': 13/262, 'y': 99/202}
+        size_hint: [236/262, 7/202]
+
+    ## Current sun position: glowing sun while it is up, a slim marker after dark
+    Widget:
+        pos_hint: {'x': 13/262, 'y': 94/202}
+        size_hint: [236/262, 17/202]
+        _px: self.x + app.CurrentConditions.Astro['sunIcon'][2]*self.width
+        _up: 1 if app.CurrentConditions.Astro['sunIcon'][0] == 'sunUp' else 0
+        canvas.after:
+            Color:
+                rgba: [1, 1, 1, 0.9 * app.CurrentConditions.Astro['sunIcon'][1]]
+            SmoothRoundedRectangle:
+                pos: (self._px or 0) - dp(1.5), self.y
+                size: dp(3), self.height
+                radius: [dp(1.5)]
+            Color:
+                rgba: utils.rgba(T_AMBER)[:3] + [0.22 * (self._up or 0)]
+            SmoothEllipse:
+                pos: (self._px or 0) - dp(11*app.scaleFactor), self.center_y - dp(11*app.scaleFactor)
+                size: dp(22*app.scaleFactor), dp(22*app.scaleFactor)
+            Color:
+                rgba: utils.rgba(T_CARD)[:3] + [self._up or 0]
+            SmoothEllipse:
+                pos: (self._px or 0) - dp(7.5*app.scaleFactor), self.center_y - dp(7.5*app.scaleFactor)
+                size: dp(15*app.scaleFactor), dp(15*app.scaleFactor)
+            Color:
+                rgba: utils.rgba('#ffd27a')[:3] + [self._up or 0]
+            SmoothEllipse:
+                pos: (self._px or 0) - dp(5.5*app.scaleFactor), self.center_y - dp(5.5*app.scaleFactor)
+                size: dp(11*app.scaleFactor), dp(11*app.scaleFactor)
+
+    ## Sunrise / sunset times
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
+        text: app.CurrentConditions.Astro['Sunrise'][1]
+        pos_hint: {'x': 13/262, 'y': 78/202}
+        size_hint: (160/262, 14/202)
+        text_size: self.size
+        halign: 'left'
+    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['Sunset'][1]
-        pos_hint: {'x': 89/262, 'y': 73/202}
-        size_hint: (160/262, 17/202)
+        pos_hint: {'x': 89/262, 'y': 78/202}
+        size_hint: (160/262, 14/202)
         text_size: self.size
         halign: 'right'
+
+    ## Divider above the lower stats
+    Divider:
+        pos_hint: {'x': 14/262, 'y': 70/202}
+        size_hint_x: 234/262
 
     ## Time remaining until sunrise or sunset
     TitleField:
@@ -116,27 +141,25 @@
         text: app.CurrentConditions.Astro['sunEvent'][1]
         pos_hint: {'x': (29/262) if app.CurrentConditions.Astro['sunEvent'][2] == 'days' and int(app.CurrentConditions.Astro['sunEvent'][1]) > 99 else (10/262), 'y': 27/202}
         size_hint_x: (40/262)    if app.CurrentConditions.Astro['sunEvent'][2] == 'days' and int(app.CurrentConditions.Astro['sunEvent'][1]) > 99 else (30/262)
-    TitleField:
+    UnitField:
         text: app.CurrentConditions.Astro['sunEvent'][2]
         font_size: dp(10.9*app.scaleFactor)
         pos_hint: {'x': 67/262 if app.CurrentConditions.Astro['sunEvent'][2] == 'days' and int(app.CurrentConditions.Astro['sunEvent'][1]) > 99 else 40/262, 'y': 25/202}
         size_hint_x: (20/262)  if app.CurrentConditions.Astro['sunEvent'][2] == 'hrs'  else (28/262)
-        color: utils.rgba('ffffffff')
     MediumField:
         text: app.CurrentConditions.Astro['sunEvent'][3]
         pos_hint: {'x': 60/262 if app.CurrentConditions.Astro['sunEvent'][2] == 'hrs' else 68/262, 'y': 27/202}
         size_hint_x: (30/262)
         opacity: 0 if app.CurrentConditions.Astro['sunEvent'][2] == 'days' and int(app.CurrentConditions.Astro['sunEvent'][1]) > 99 else 1
-    TitleField:
+    UnitField:
         text:  app.CurrentConditions.Astro['sunEvent'][4]
         font_size: dp(10.9*app.scaleFactor)
         pos_hint: {'x': 90/262 if app.CurrentConditions.Astro['sunEvent'][2] == 'mins' else 98/262, 'y': 25/202}
         size_hint_x: (28/262) if app.CurrentConditions.Astro['sunEvent'][2] == 'mins' else (20/262)
-        color: utils.rgba('ffffffff')
         opacity: 0 if app.CurrentConditions.Astro['sunEvent'][2] == 'days' and int(app.CurrentConditions.Astro['sunEvent'][1]) > 99 else 1
     SmallField:
-        text: 'Till ' + app.CurrentConditions.Astro['sunEvent'][0]
-        pos_hint: {'x': 24/262, 'y': 5/202}
+        text: 'until ' + app.CurrentConditions.Astro['sunEvent'][0]
+        pos_hint: {'x': 24/262, 'y': 7/202}
         size_hint_x: (80/262)
 
     ## Peak Sun Hours
@@ -146,11 +169,11 @@
         size_hint_x: (120/262)
     MediumField:
         text: app.CurrentConditions.Obs['peakSun'][0]
-        pos_hint: {'x': 152/262, 'y': 26/202}
+        pos_hint: {'x': 152/262, 'y': 27/202}
         size_hint_x: (80/262)
     SmallField:
-        text: 'Solar: ' + app.CurrentConditions.Obs['peakSun'][2]
-        pos_hint: {'x': 132/262, 'y': 5/202}
+        text: '[color=' + T_MUTED + ']Solar[/color]  ' + app.CurrentConditions.Obs['peakSun'][2]
+        pos_hint: {'x': 132/262, 'y': 7/202}
         size_hint_x: (120/262)
 
 <SunriseSunsetButton>:
@@ -163,64 +186,67 @@
 ## =============================================================================
 <MoonPhasePanel>
 
-    ## Panel background, title, and MoonRose
+    ## Panel background, title, and MoonRose. The outer arc length shows the
+    ## illuminated fraction of the moon
     PanelBackground:
         _panelTitle: 'Moon'
+        _accent: T_MOON
     moon_rose:
+        _illum: float(app.CurrentConditions.Astro['Phase'][2]) if str(app.CurrentConditions.Astro['Phase'][2]).replace('.', '', 1).isdigit() else 0
 
     ## Moonrise time
     TitleField:
         text: 'Moonrise'
-        pos_hint: {'x': 5/262, 'y': 23/202}
-        size_hint_x: (80/262)
+        pos_hint: {'x': 5/262, 'y': 24/202}
+        size_hint_x: (76/262)
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['Moonrise'][1]
-        pos_hint: {'x': 5/262, 'y': 5/202}
-        size_hint_x: (80/262)
+        pos_hint: {'x': 5/262, 'y': 7/202}
+        size_hint_x: (76/262)
 
     ## Moonset time
     TitleField:
         text: 'Moonset'
-        pos_hint: {'x': 177/262, 'y': 23/202}
-        size_hint_x: (80/262)
+        pos_hint: {'x': 181/262, 'y': 24/202}
+        size_hint_x: (76/262)
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['Moonset'][1]
-        pos_hint: {'x': 177/262, 'y': 5/202}
-        size_hint_x: (80/262)
+        pos_hint: {'x': 181/262, 'y': 7/202}
+        size_hint_x: (76/262)
 
     ## Next new moon
     TitleField:
-        text: 'Next'
-        pos_hint: {'x': 6/262, 'y': 170/202}
-        size_hint_x: (70/262)
-    TitleField:
-        text: '[color=00a4b4ff]New[/color] Moon'
-        pos_hint: {'x': 6/262, 'y': 156/202}
-        size_hint_x: (70/262)
+        text: 'New Moon'
+        pos_hint: {'x': 5/262, 'y': 160/202}
+        size_hint_x: (76/262)
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['NewMoon'][0]
-        pos_hint: {'x': 6/262, 'y': 138/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 5/262, 'y': 143/202}
+        size_hint_x: (76/262)
 
     ## Next full moon
     TitleField:
-        text: 'Next'
-        pos_hint: {'x': 186/262, 'y': 170/202}
-        size_hint_x: (70/262)
-    TitleField:
-        text: '[color=f05e40ff]Full[/color] Moon'
-        pos_hint: {'x': 186/262, 'y': 156/202}
-        size_hint_x: (70/262)
+        text: 'Full Moon'
+        pos_hint: {'x': 181/262, 'y': 160/202}
+        size_hint_x: (76/262)
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['FullMoon'][0]
-        pos_hint: {'x': 186/262, 'y': 138/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 181/262, 'y': 143/202}
+        size_hint_x: (76/262)
 
     ## Moon phase icon
     Image:
         source: 'icons/moonPhase/' + app.CurrentConditions.Astro['Phase'][0] + app.scaleSuffix
-        pos_hint: {'x': 108/262, 'y': 93/202}
-        size_hint: (46/262, 46/202)
+        pos_hint: {'x': 107/262, 'y': 95/202}
+        size_hint: (48/262, 48/202)
         fit_mode: 'contain'
         canvas.before:
             PushMatrix
@@ -232,15 +258,17 @@
 
     ## Moon phase text
     SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_TEXT)
         text: app.CurrentConditions.Astro['Phase'][1]
-        pos_hint: {'x': 75/262, 'y': 72/202}
+        pos_hint: {'x': 75/262, 'y': 74/202}
         size_hint_x: (112/262)
 
     ## Moon illuminance text
-    SmallField:
-        text: app.CurrentConditions.Astro['Phase'][2] + '% Illumin.'
-        pos_hint: {'x': 86/262, 'y': 52/202}
-        size_hint_x: (90/262)
+    UnitField:
+        text: app.CurrentConditions.Astro['Phase'][2] + '% illuminated'
+        pos_hint: {'x': 81/262, 'y': 58/202}
+        size_hint_x: (100/262)
 
 <MoonPhaseButton>:
     PanelButton:

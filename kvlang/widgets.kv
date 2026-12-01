@@ -17,85 +17,137 @@
 
 ## =============================================================================
 ## DisplayField LABELS
+## Type scale: muted labels (TitleField) sit above bright, light-weight values
+## (Large/Medium/SmallField) so the numbers carry the visual weight.
 ## =============================================================================
 <DisplayField@Label>
-    color: utils.rgba('#c8c8c8ff')
+    color: utils.rgba(T_TEXT)
     valign: 'center'
     halign: 'center'
     markup: 1
 
 <TitleField@DisplayField>
-    font_name: 'fonts/Inter-Bold.ttf'
-    font_size: dp(14*app.scaleFactor)
+    font_name: 'fonts/Inter-Medium.ttf'
+    font_size: dp(12.5*app.scaleFactor)
     size_hint_y: (13/202)
+    color: utils.rgba(T_MUTED)
+
+<HeroField@DisplayField>
+    font_name: 'fonts/Inter-Light.ttf'
+    font_size: dp(36*app.scaleFactor)
+    size_hint_y: (32/202)
 
 <LargeField@DisplayField>
-    font_name: 'fonts/Inter-ExtraLight.ttf'
+    font_name: 'fonts/Inter-Light.ttf'
     font_size: dp(29*app.scaleFactor)
     size_hint_y: (27/202)
 
 <MediumField@DisplayField>
-    font_name: 'fonts/Inter-Light.ttf'
-    font_size: dp(20*app.scaleFactor)
+    font_name: 'fonts/Inter-Regular.ttf'
+    font_size: dp(19*app.scaleFactor)
     size_hint_y: (18/202)
 
 <SmallField@DisplayField>
     font_name: 'fonts/Inter-Regular.ttf'
-    font_size: dp(14*app.scaleFactor)
+    font_size: dp(13.5*app.scaleFactor)
     size_hint_y: (13/202)
+    color: utils.rgba(T_TEXT2)
+
+<UnitField@DisplayField>
+    font_name: 'fonts/Inter-Medium.ttf'
+    font_size: dp(12*app.scaleFactor)
+    size_hint_y: (12/202)
+    color: utils.rgba(T_MUTED)
 
 <BoldField@DisplayField>
-    font_name: 'fonts/Inter-Bold.ttf'
-    font_size: dp(14*app.scaleFactor)
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    font_size: dp(13.5*app.scaleFactor)
     size_hint_y: (13/202)
 
 <TimeDateField@DisplayField>
     font_name: 'fonts/Inter-Medium.ttf'
-    font_size: dp(20*app.scaleFactor)
+    font_size: dp(18*app.scaleFactor)
     size_hint_y: (18/202)
+
+## =============================================================================
+## Divider: hairline separator between groups inside a panel
+## =============================================================================
+<Divider@Widget>
+    size_hint_y: None
+    height: dp(1)
+    canvas:
+        Color:
+            rgba: utils.rgba(T_DIVIDER)
+        Rectangle:
+            pos: self.pos
+            size: self.width, dp(1)
 
 ## =============================================================================
 ## MenuField, StatusField, AND StatusColumn LABELS
 ## =============================================================================
 <MenuField@DisplayField>
-    font_name: 'fonts/Inter-Bold.ttf'
+    font_name: 'fonts/Inter-Medium.ttf'
     font_size: dp(13*app.scaleFactor)
     size_hint_y: (13/202)
+    color: utils.rgba(T_TEXT2)
 
 <StatusField@DisplayField>
-    font_name: 'fonts/Inter-Bold.ttf'
+    font_name: 'fonts/Inter-Medium.ttf'
     font_size: dp(13*app.scaleFactor)
+    color: utils.rgba(T_TEXT)
 
 <StatusColumn@DisplayField>:
-    font_name: 'fonts/Inter-Bold.ttf'
-    font_size: dp(13*app.scaleFactor)
-    color: utils.rgba('#141414ff')
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    font_size: dp(11.5*app.scaleFactor)
+    color: utils.rgba(T_MUTED)
     canvas.before:
         Color:
-            rgba: utils.rgba('#c8c8c8cc')
+            rgba: utils.rgba(T_STROKE)
         Rectangle:
-            pos: self.x + 5, self.y
-            size: self.width-10, self.height
+            pos: self.x + dp(4), self.y
+            size: self.width - dp(8), dp(1)
 
 ## =============================================================================
-## PanelTitle LABELS
+## PanelTitle AND PanelStatus LABELS
+## The title sits top-left of every card next to the card's accent dot. The
+## status reports a stale observation ("7 mins ago") as an amber pill on the
+## right and is hidden when there is nothing to report.
 ## =============================================================================
 <PanelTitle@DisplayField>:
-    font_name: 'fonts/Inter-Bold.ttf'
-    font_size: dp(14*app.scaleFactor)
-    size_hint: (1, 13/202)
-    pos_hint: {'x': 0, 'y': 185/202}
-    color: utils.rgba('#ffffffff')
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    font_size: dp(13.5*app.scaleFactor)
+    size_hint: (0.6, 16/202)
+    pos_hint: {'y': 182/202}
+    x: (self.parent.x if self.parent is not None else 0) + dp(23*app.scaleFactor)
+    color: utils.rgba(T_TEXT2)
+    text_size: self.size
+    halign: 'left'
+    shorten: True
+    shorten_from: 'right'
+    _accent: self.parent._accent if self.parent is not None and hasattr(self.parent, '_accent') else T_ACCENT
+    canvas.before:
+        Color:
+            rgba: utils.rgba(self._accent or T_ACCENT)
+        SmoothEllipse:
+            pos: self.x - dp(12*app.scaleFactor), self.center_y - dp(3.5*app.scaleFactor)
+            size: dp(7*app.scaleFactor), dp(7*app.scaleFactor)
 
 <PanelStatus@DisplayField>:
-    font_name: 'fonts/Inter-Medium.ttf'
-    font_size: dp(12 * app.scaleFactor)
-    size_hint: (0.97, 23 / 202)
-    pos_hint: {'x': 0.015, 'y': 180 / 202}
-    color: utils.rgba('#ffffffff')
-    text_size: self.size
-    halign: 'right'
-    valign: 'center'
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    font_size: dp(11*app.scaleFactor)
+    size_hint: (None, 16/202)
+    width: self.texture_size[0] + dp(14*app.scaleFactor)
+    pos_hint: {'y': 182/202}
+    right: (self.parent.right if self.parent is not None else 0) - dp(8*app.scaleFactor)
+    color: utils.rgba(T_AMBER)
+    opacity: 0 if self.text in ['', ' ', '-'] else 1
+    canvas.before:
+        Color:
+            rgba: utils.rgba(T_AMBER_FILL)
+        SmoothRoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.height/2]
 
 ## =============================================================================
 ## MultilineField LABELS
@@ -104,66 +156,91 @@
     font_name: 'fonts/Inter-Light.ttf'
     font_size: dp(18*app.scaleFactor)
     text_size: self.size
-    color: utils.rgba('#c8c8c8ff')
+    color: utils.rgba(T_TEXT)
     markup: 1
     halign: 'center'
     valign: 'center'
+    line_height: 1.15
 
 <SmallMultilineField@Label>
     font_name: 'fonts/Inter-Regular.ttf'
     font_size: dp(14*app.scaleFactor)
     text_size: self.size
-    color: utils.rgba('#c8c8c8ff')
+    color: utils.rgba(T_TEXT2)
     markup: 1
     halign: 'center'
     valign: 'center'
 
 <BoldMultilineField@Label>
-    font_name: 'fonts/Inter-Bold.ttf'
+    font_name: 'fonts/Inter-SemiBold.ttf'
     font_size: dp(14*app.scaleFactor)
     text_size: self.size
-    color: utils.rgba('#c8c8c8ff')
+    color: utils.rgba(T_TEXT)
     markup: 1
     halign: 'center'
     valign: 'center'
 
 <CreditsMultilineField@Label>:
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    font_size: dp(15*app.scaleFactor)
+    font_name: 'fonts/Inter-Regular.ttf'
+    font_size: dp(14.5*app.scaleFactor)
     text_size: self.size
-    color: utils.rgba('#c8c8c8ff')
+    color: utils.rgba(T_TEXT2)
     markup: 1
     halign: 'center'
     valign: 'center'
+    line_height: 1.15
 
 ## =============================================================================
 ## PanelButton AND MenuButton
+## Soft translucent pills that light up in the accent colour while pressed.
+## MenuButton.danger tints destructive actions (Reboot, Shutdown) red.
 ## =============================================================================
 <PanelButton@Button>:
-    font_size: dp(15.5*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#d6d6d6ff')
-    background_color: (0,0,0,0)
+    font_size: dp(14.5*app.scaleFactor)
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_TEXT2) if self.state == 'normal' else utils.rgba(T_TEXT)
+    background_normal: ''
+    background_down: ''
+    background_color: (0, 0, 0, 0)
     canvas.before:
         Color:
-            rgba: utils.rgba('#1e1e1eff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
+            rgba: utils.rgba(T_CARD) if self.state == 'normal' else utils.rgba(T_CARD_RAISED)
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [14*app.scaleFactor]
+            radius: [self.height/2]
+        Color:
+            rgba: utils.rgba(T_FILL) if self.state == 'normal' else utils.rgba(T_ACCENT_FILL)
+        SmoothRoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.height/2]
+        Color:
+            rgba: utils.rgba(T_STROKE) if self.state == 'normal' else utils.rgba(T_ACCENT_LINE)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), self.height/2 - dp(0.5))
 
 <MenuButton@Button>:
-    font_size: dp(15.5*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#d6d6d6ff')
-    background_color: (0,0,0,0)
+    danger: False
+    font_size: dp(14.5*app.scaleFactor)
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: (utils.rgba(T_RED) if self.danger else utils.rgba(T_TEXT2)) if self.state == 'normal' else utils.rgba(T_TEXT)
+    background_normal: ''
+    background_down: ''
+    background_color: (0, 0, 0, 0)
     canvas.before:
         Color:
-            rgba: utils.rgba('#1e1e1eff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
+            rgba: (utils.rgba(T_RED_FILL) if self.danger else utils.rgba(T_FILL)) if self.state == 'normal' else (utils.rgba(T_RED) if self.danger else utils.rgba(T_ACCENT_FILL))
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [14*app.scaleFactor]
+            radius: [self.height/2]
+        Color:
+            rgba: utils.rgba(T_STROKE) if self.state == 'normal' else utils.rgba(T_ACCENT_LINE)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), self.height/2 - dp(0.5))
 
 ## =============================================================================
 ## CUSTOM DeviceSpinner, StationSpinner and SwitchButton
@@ -171,74 +248,89 @@
 <SwitchButton@Button>
     canvas.before:
         Color:
-            rgba: utils.rgba('#1e1e1eff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
+            rgba: utils.rgba(T_ACCENT_FILL) if self.state == 'normal' and not self.disabled else utils.rgba(T_ACCENT_LINE) if not self.disabled else utils.rgba(T_FILL)
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [14*app.scaleFactor]
+            radius: [dp(T_RADIUS_SM*app.scaleFactor)]
+        Color:
+            rgba: utils.rgba(T_ACCENT_LINE) if not self.disabled else utils.rgba(T_STROKE)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), dp(T_RADIUS_SM*app.scaleFactor))
     background_normal: ''
+    background_down: ''
+    background_disabled_normal: ''
     background_color: 0, 0, 0, 0
     font_size: dp(14*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#d6d6d6ff')
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_TEXT)
+    disabled_color: utils.rgba(T_MUTED)
 
-<DeviceSpinner@Spinner>:
+<SpinnerBase@Spinner>:
     canvas.before:
         Color:
-            rgba: utils.rgba('#1e1e1eff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
+            rgba: utils.rgba(T_FILL) if self.state == 'normal' else utils.rgba(T_ACCENT_FILL)
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [14*app.scaleFactor]
+            radius: [dp(T_RADIUS_SM*app.scaleFactor)]
+        Color:
+            rgba: utils.rgba(T_STROKE) if self.state == 'normal' else utils.rgba(T_ACCENT_LINE)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), dp(T_RADIUS_SM*app.scaleFactor))
+    canvas.after:
+        Color:
+            rgba: utils.rgba(T_MUTED) if not self.disabled else utils.rgba(T_FAINT)
+        SmoothLine:
+            width: dp(1.3)
+            points: [self.right - dp(22), self.center_y + dp(3), self.right - dp(17), self.center_y - dp(2), self.right - dp(12), self.center_y + dp(3)]
     font_size: dp(14*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#d6d6d6ff')
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_TEXT)
+    disabled_color: utils.rgba(T_MUTED)
     background_normal: ''
+    background_down: ''
+    background_disabled_normal: ''
     background_color: 0, 0, 0, 0
     sync_height: True
+    pos_hint: {'center': (.5, .5)}
+    option_cls: Factory.selectOption
+    dropdown_cls: Factory.CustomDropdown
+
+<DeviceSpinner@SpinnerBase>:
     disabled: 1
     selected: 1 if self.text != 'Please select' and not self.disabled else 0
-    pos_hint: {'center': (.5, .5)}
-    option_cls: Factory.selectOption
-    dropdown_cls: Factory.CustomDropdown
 
-<StationSpinner@Spinner>:
-    canvas.before:
-        Color:
-            rgba: utils.rgba('#1e1e1eff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: [14*app.scaleFactor]
-    font_size: dp(14*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#d6d6d6ff')
-    background_normal: ''
-    background_color: 0, 0, 0, 0
-    sync_height: True
-    pos_hint: {'center': (.5, .5)}
-    option_cls: Factory.selectOption
-    dropdown_cls: Factory.CustomDropdown
+<StationSpinner@SpinnerBase>:
+    disabled: 0
 
 <selectOption@SpinnerOption>
     canvas.before:
         Color:
-            rgba: utils.rgba('#404040ff') if self.state=='normal' else utils.rgba('#00525aff')
-        RoundedRectangle:
-            pos: [self.x+2, self.y+2]
-            size: [self.width-4, self.height-4]
-            radius: [14*app.scaleFactor]
-    background_color: (0,0,1,0)
+            rgba: utils.rgba(T_FILL) if self.state=='normal' else utils.rgba(T_ACCENT_FILL)
+        SmoothRoundedRectangle:
+            pos: [self.x + dp(3), self.y + dp(2)]
+            size: [self.width - dp(6), self.height - dp(4)]
+            radius: [dp(T_RADIUS_SM*app.scaleFactor)]
+    background_normal: ''
+    background_down: ''
+    background_color: (0, 0, 0, 0)
     font_size: dp(14*app.scaleFactor)
-    font_name: 'fonts/Inter-SemiBold.ttf'
-    color: utils.rgba('#c8c8c8ff')
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_TEXT)
 
 <CustomDropdown@DropDown>:
     canvas.before:
         Color:
-            rgba: utils.rgba('#101010ff')
-        RoundedRectangle:
-            pos: [self.x, self.y+1]
-            size: [self.width, self.height-2]
-            radius: [14*app.scaleFactor]
-
+            rgba: utils.rgba(T_CARD_RAISED)
+        SmoothRoundedRectangle:
+            pos: [self.x, self.y + dp(1)]
+            size: [self.width, self.height - dp(2)]
+            radius: [dp(T_RADIUS_SM*app.scaleFactor)]
+        Color:
+            rgba: utils.rgba(T_STROKE_HI)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(1.5), self.width - dp(1), self.height - dp(3), dp(T_RADIUS_SM*app.scaleFactor))

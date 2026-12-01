@@ -19,49 +19,64 @@
 ## TabbedPanelItem AND MainMenuLayout
 ## =============================================================================
 <MainMenuTab@TabbedPanelItem>:
-    background_normal: 'atlas://atlas/wfpiconsole/tab_btn'
-    background_down: 'atlas://atlas/wfpiconsole/tab_btn_pressed'
+    background_normal: ''
+    background_down: ''
+    background_color: (0, 0, 0, 0)
     font_name: 'fonts/Inter-SemiBold.ttf'
-    font_size: dp(14.2*app.scaleFactor)
-    color: utils.rgba('#d6d6d6ff')
-    canvas.after:
+    font_size: dp(14*app.scaleFactor)
+    color: utils.rgba(T_ACCENT) if self.state == 'down' else utils.rgba(T_MUTED)
+    canvas.before:
         Color:
-            rgb: [.3,.3,.3,1]
-        Rectangle:
-            pos: self.right - 1, self.y
-            size: 1, self.height,
+            rgba: utils.rgba(T_ACCENT_FILL) if self.state == 'down' else (0, 0, 0, 0)
+        SmoothRoundedRectangle:
+            pos: self.x + dp(4), self.y + dp(6)
+            size: self.width - dp(8), self.height - dp(12)
+            radius: [(self.height - dp(12))/2]
 
 <MainMenuLayout@GridLayout>:
     padding: '5dp'
     cols: 1
     canvas.after:
         Color:
-            rgb: [.3,.3,.3,1]
+            rgba: utils.rgba(T_DIVIDER)
         Rectangle:
-            pos: self.x + 1, self.y + 3
-            size: self.width, 1
+            pos: self.x + dp(6), self.y + dp(2)
+            size: self.width - dp(12), dp(1)
+
+## =============================================================================
+## PanelCard: rounded, softly outlined surface shared by every panel. _accent
+## sets the colour of the dot shown next to the panel title.
+## =============================================================================
+<PanelCard@FloatLayout>:
+    _accent: T_ACCENT
+    canvas.before:
+        Color:
+            rgba: utils.rgba(T_CARD)
+        SmoothRoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(T_RADIUS*app.scaleFactor)]
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(T_RADIUS*app.scaleFactor)]
+            source: T_IMG + 'sheen.png'
+        Color:
+            rgba: utils.rgba(T_STROKE)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), dp(T_RADIUS*app.scaleFactor))
 
 ## =============================================================================
 ## PanelBackground, RainfallBackground AND UpdateNotifBackground
 ## =============================================================================
-<PanelBackground@FloatLayout>:
+<PanelBackground@PanelCard>:
     _panelTitle: str()
     _panelStatus: str()
     pos_hint: {'x': 0/262, 'y': 0/202}
     size_hint: [1, 1]
-    cols: 1
-    canvas.before:
-        Color:
-            rgba: utils.rgba('ffffffff')
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: (app.scaleFactor*2, app.scaleFactor*2)
-        Color:
-            rgba: utils.rgba('000000ff')
-        Rectangle:
-            pos: self.x+dp(app.scaleFactor), self.y+dp(app.scaleFactor)
-            size: self.width-dp(app.scaleFactor*2), self.height-dp(app.scaleFactor*2)
     PanelTitle:
         id: Title
         text: root._panelTitle
@@ -69,55 +84,46 @@
         id: Status
         text: root._panelStatus
 
-<RainfallBackground@FloatLayout>:
+<RainfallBackground@PanelCard>:
     _panelTitle: str()
     _panelStatus: str()
     pos_hint: {'x': 0/262, 'y': 47/202}
     size_hint: [1, 155/202]
-    cols: 1
-    canvas.before:
-        Color:
-            rgba: utils.rgba('ffffffff')
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: (app.scaleFactor*2, app.scaleFactor*2)
-        Color:
-            rgba: utils.rgba('000000ff')
-        Rectangle:
-            pos: self.x+dp(app.scaleFactor), self.y+dp(app.scaleFactor)
-            size: self.width-dp(app.scaleFactor*2), self.height-dp(app.scaleFactor*2)
     PanelTitle:
         id: Title
-        size_hint: (1, 13/155)
-        pos_hint: {'x': 0, 'y': 138/155}
+        size_hint: (0.6, 16/155)
+        pos_hint: {'y': 135/155}
         text: root._panelTitle
     PanelStatus:
         id: Status
-        size_hint: (0.97, 23 / 155)
-        pos_hint: {'x': 0.015, 'y': 133 / 155}
+        size_hint: (None, 16/155)
+        pos_hint: {'y': 135/155}
         text: root._panelStatus
 
 <UpdateNotifBackground@BoxLayout>:
     _panelTitle: str()
+    _accent: '#00000000'
     pos_hint: {'x': 0, 'y': 0}
     size_hint: [1, 1]
     cols: 1
     canvas.before:
         Color:
-            rgba: utils.rgba('f05e40ff')
-        RoundedRectangle:
+            rgba: utils.rgba(T_CARD_RAISED)
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: (app.scaleFactor*2, app.scaleFactor*2)
+            radius: [dp(T_RADIUS*app.scaleFactor)]
         Color:
-            rgba: utils.rgba('141414ff')
-        Rectangle:
-            pos: self.x+dp(app.scaleFactor), self.y+dp(app.scaleFactor)
-            size: self.width-dp(app.scaleFactor*2), self.height-dp(app.scaleFactor*2)
+            rgba: utils.rgba(T_AMBER)[:3] + [0.65]
+        SmoothLine:
+            width: dp(1.2)
+            rounded_rectangle: (self.x + dp(0.6), self.y + dp(0.6), self.width - dp(1.2), self.height - dp(1.2), dp(T_RADIUS*app.scaleFactor))
     PanelTitle:
-        pos_hint: {'x': 0, 'y': 59/76}
+        pos_hint: {'y': 59/76}
+        x: self.parent.x if self.parent is not None else 0
         size_hint: (1, 13/76)
+        halign: 'center'
+        color: utils.rgba(T_AMBER)
         text: root._panelTitle
 
 # ==============================================================================
@@ -130,48 +136,56 @@
         padding: [dp(0),dp(0),dp(0),dp(10)]
         size_hint: (1,.44)
         MenuField:
-            font_size: dp(16*app.scaleFactor)
+            font_name: 'fonts/Inter-SemiBold.ttf'
+            font_size: dp(18*app.scaleFactor)
+            color: utils.rgba(T_TEXT)
             text: app.config['Station']['Name']
         MenuField:
-            text: 'Station status: ' + app.CurrentConditions.Status['station_status']
+            text: '[color=' + T_MUTED + ']Station status[/color]   ' + app.CurrentConditions.Status['station_status']
     GridLayout:
         cols: 2
         padding: [dp(0),dp(0),dp(0),dp(10)]
         size_hint: (1,.56)
         MenuField:
-            text: 'Station time: ' + app.CurrentConditions.System['time']
+            text: '[color=' + T_MUTED + ']Station time[/color]   ' + app.CurrentConditions.System['time']
         MenuField:
-            text: 'Station elevation: ' + '{:.2f}'.format(float(app.config['Station']['Elevation'])) + ' m'
+            text: '[color=' + T_MUTED + ']Elevation[/color]   ' + '{:.2f}'.format(float(app.config['Station']['Elevation'])) + ' m'
         MenuField:
-            text: 'Station latitude: ' + '{:.4f}'.format(float(app.config['Station']['Latitude'])) + '\u00B0'
+            text: '[color=' + T_MUTED + ']Latitude[/color]   ' + '{:.4f}'.format(float(app.config['Station']['Latitude'])) + '°'
         MenuField:
-            text: 'Station Longitude: ' + '{:.4f}'.format(float(app.config['Station']['Longitude'])) + '\u00B0'
+            text: '[color=' + T_MUTED + ']Longitude[/color]   ' + '{:.4f}'.format(float(app.config['Station']['Longitude'])) + '°'
         MenuField:
-            text: 'Hub firmware: ' + app.CurrentConditions.Status['hub_firmware']
+            text: '[color=' + T_MUTED + ']Hub firmware[/color]   ' + app.CurrentConditions.Status['hub_firmware']
         MenuField:
-            text: 'Console version: [color=00a4b4ff]' + app.config['System']['Version'] + '[/color]'
+            text: '[color=' + T_MUTED + ']Console version[/color]   [color=' + T_ACCENT + ']' + app.config['System']['Version'] + '[/color]'
 
 # ==============================================================================
 # station_selector BOX LAYOUT
 # ==============================================================================
+<SelectorLabel@Label>:
+    font_size: dp(12.5*app.scaleFactor)
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_MUTED)
+    text_size: self.size
+    halign: 'left'
+    valign: 'bottom'
+    padding: [dp(4), dp(4)]
+
 <station_selector>:
     orientation: 'vertical'
     Label:
-        text: 'Station & Device selection'
+        text: 'Station & Device Selection'
         font_size: dp(16*app.scaleFactor)
-        font_name: 'fonts/Inter-Bold.ttf'
-        color: utils.rgba('#c8c8c8ff')
+        font_name: 'fonts/Inter-SemiBold.ttf'
+        color: utils.rgba(T_TEXT)
         size_hint: (1, .4)
     BoxLayout:
         orientation: 'horizontal'
         spacing: dp(10)
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Station'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             FloatLayout:
                 StationSpinner:
                     id: station_dropdown
@@ -179,11 +193,8 @@
                     on_text: app.mainMenu.get_station_devices()
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Tempest'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             FloatLayout:
                 DeviceSpinner:
                     id: tempest_dropdown
@@ -194,11 +205,8 @@
         spacing: dp(10)
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Sky'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             FloatLayout:
                 DeviceSpinner:
                     id: sky_dropdown
@@ -206,11 +214,8 @@
                     on_text: if self.text not in ['Please select', 'Tempest selected', 'No device available']: app.mainMenu.on_device_selection(self)
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Outdoor Air'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             FloatLayout:
                 DeviceSpinner:
                     id: out_air_dropdown
@@ -221,11 +226,8 @@
         spacing: dp(10)
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Indoor Air'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             FloatLayout:
                 DeviceSpinner:
                     id: in_air_dropdown
@@ -233,11 +235,8 @@
                     on_text: if self.text not in ['Please select', 'Tempest selected', 'No device available']: app.mainMenu.on_device_selection(self)
         BoxLayout:
             orientation: 'vertical'
-            Label:
+            SelectorLabel:
                 text: 'Switch Station/Device'
-                font_size: dp(14*app.scaleFactor)
-                font_name: 'fonts/Inter-Bold.ttf'
-                color: utils.rgba('#c8c8c8ff')
             SwitchButton:
                 id: switch_button
                 disabled: 1
@@ -247,10 +246,14 @@
 # =============================================================================
 # [device]_status PANEL
 # =============================================================================
+<DeviceName@StatusField>:
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    color: utils.rgba(T_TEXT2)
+
 <tempest_status>:
     size_hint: (1,.1)
     orientation: 'horizontal'
-    StatusField:
+    DeviceName:
         size_hint: (.15,1)
         text: 'TEMPEST'
     StatusField:
@@ -269,7 +272,7 @@
 <sky_status>:
     size_hint: (1,.1)
     orientation: 'horizontal'
-    StatusField:
+    DeviceName:
         size_hint: (.15,1)
         text: 'SKY'
     StatusField:
@@ -288,7 +291,7 @@
 <out_air_status>:
     size_hint: (1,.1)
     orientation: 'horizontal'
-    StatusField:
+    DeviceName:
         size_hint: (.17,1)
         text: 'Outdoor AIR'
     StatusField:
@@ -307,7 +310,7 @@
 <in_air_status>:
     size_hint: (1,.1)
     orientation: 'horizontal'
-    StatusField:
+    DeviceName:
         size_hint: (.17,1)
         text: 'Indoor AIR'
     StatusField:
@@ -325,6 +328,8 @@
 
 ## =============================================================================
 ## WIND ROSE LAYOUT
+## Tick-marked compass dial. WindSpeedPanel adds the rotating pointer as a
+## child, so it is drawn above the dial.
 ## =============================================================================
 <wind_rose@FloatLayout>:
     _width: 3.0
@@ -332,420 +337,106 @@
     size: [min((134/262)*self.parent.width, (134/202)*self.parent.height)] * 2
     x: self.parent.width/2 - self.width/2
     y: (92/202)*self.parent.height - self.height/2
-    canvas.before:
-        Color:
-            rgba: utils.rgba('c8c8c8ff')
-        SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), -45, 45, 1000)
-        SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), 135, 225, 1000)
-        Color:
-            rgba: utils.rgba('646464ff')
-        SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), 45, 135, 1000)
-        SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), 225, 315, 1000)
+    Image:
+        source: T_IMG + 'compass_dial.png'
+        pos_hint: {'x': 0, 'y': 0}
+        size_hint: (1, 1)
+        fit_mode: 'fill'
+        mipmap: True
+    Label:
+        text: 'N'
+        font_name: 'fonts/Inter-SemiBold.ttf'
+        font_size: dp(10*app.scaleFactor)
+        color: utils.rgba(T_TEXT2)
+        size_hint: (0.12, 0.08)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.80}
 
 ## =============================================================================
 ## MOON ROSE LAYOUT
+## Faint track with a moonlight-coloured arc showing the illuminated fraction.
 ## =============================================================================
 <moon_rose@FloatLayout>:
     _width: 3.0
+    _illum: 0
     size_hint: (None, None)
     size: [min((134/262)*self.parent.width, (134/202)*self.parent.height)] * 2
     x: self.parent.width/2 - self.width/2
     y: (92/202)*self.parent.height - self.height/2
     canvas.before:
         Color:
-            rgba: utils.rgba('646464ff')
+            rgba: utils.rgba(T_TRACK)
         SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), 0, 360, 4000)
+            width: dp(2.2*app.scaleFactor)
+            ellipse: (self.x + dp(4*app.scaleFactor), self.y + dp(4*app.scaleFactor), self.width - dp(8*app.scaleFactor), self.height - dp(8*app.scaleFactor))
+        Color:
+            rgba: utils.rgba(T_MOON) if self._illum > 0 else (0, 0, 0, 0)
+        SmoothLine:
+            width: dp(2.2*app.scaleFactor)
+            ellipse: (self.x + dp(4*app.scaleFactor), self.y + dp(4*app.scaleFactor), self.width - dp(8*app.scaleFactor), self.height - dp(8*app.scaleFactor), 0, max(1, min(360, 3.6*self._illum)), 180)
 
 ## =============================================================================
 ## BAROMETER DIAL LAYOUT
+## Gradient arc from stormy (violet) to fair (amber). BarometerPanel adds the
+## rotating knob as a child.
 ## =============================================================================
 <barometer_dial@FloatLayout>:
     _width: 3.0
+    _arc_radius: 0.435
     size_hint: (None, None)
     size: [min((168/262)*self.parent.width, (168/202)*self.parent.height)] * 2
     x: self.parent.width/2 - self.width/2
     y: (18/202)*self.parent.height - self.height/2
-    canvas.before:
-        Color:
-            rgba: utils.rgba('646464ff')
-        SmoothLine:
-            width: 3.0*app.scaleFactor
-            ellipse: (self.x+self._width*app.scaleFactor, self.y+self._width*app.scaleFactor, self.width-(self._width*2*app.scaleFactor), self.height-(self._width*2*app.scaleFactor), -90, 90, 2000)
+    Image:
+        source: T_IMG + 'gauge_arc.png'
+        pos_hint: {'x': 0, 'y': 0.5}
+        size_hint: (1, 0.5)
+        fit_mode: 'fill'
+        mipmap: True
 
 ## =============================================================================
 ## RAIN GAUGE LAYOUT
+## Rounded glass tube with scale ticks. RainfallPanel adds the animated water
+## inside a StencilView, which is drawn between the tube fill and its outline.
 ## =============================================================================
 <rain_gauge@FloatLayout>:
     _width:  (41 / 262) * 262
     _height: (99 / 202) * 220
-
-    # Gauge text
-    TitleField:
-        text: 'Rain Rate'
-        pos_hint: {'x': -16 / root._width, 'y': 54 / root._height}
-        size_hint_x: (70 / root._width)
-        color: utils.rgba('#807e76ff')
-        canvas.before:
-            PushMatrix
-            Rotate:
-                angle: 90
-                origin: self.center
-        canvas.after:
-            PopMatrix
-
-    # Gauge shape
-    Widget:
-        pos_hint: {'x': 0, 'y': (root._height - 1) / root._height}
-        size_hint: [4 / root._width, 1 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('646464ff')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 3 / root._width, 'y': 0}
-        size_hint: [1 / root._width, 1]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('646464ff')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 3 / root._width, 'y': 0}
-        size_hint: [(root._width - 6) / root._width, 1 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('646464ff')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 4) / root._width, 'y': 0}
-        size_hint: [1 / root._width, 1]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('646464ff')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 4) / root._width, 'y': (root._height - 1) / root._height}
-        size_hint: [4 / root._width, 1 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('646464ff')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments left-hand side (top set)
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 100.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('f05e40b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 94.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('e06247b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 87.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('d0674fb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 81.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('c06c57b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 74.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('b0705eb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments left-hand side (middle set)
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 68.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('a07566b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 62.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('907a6eb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 55.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('807e76b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 49.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('70837db2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 42.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('608885b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments left-hand side (bottom set)
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 36.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('508c8db2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 30.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('409195b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 23.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('30969cb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 17.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('209aa4b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 10.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('109facb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': 4 / root._width, 'y': 4.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('00a4b4b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments right-hand side (top set)
-    Widget:
-        pos_hint: {'x': (root._width - 12) / root._width, 'y': 100.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('f05e40b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 94.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('e06247b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 87.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('d0674fb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 81.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('c06c57b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 74.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('b0705eb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments right-hand side (middle set)
-    Widget:
-        pos_hint: {'x': (root._width - 12) / root._width, 'y': 68.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('a07566b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 62.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('907a6eb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 55.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('807e76b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 49.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('70837db2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 42.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('608885b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-    # Gauge increments right-hand side (bottom set)
-    Widget:
-        pos_hint: {'x': (root._width - 12) / root._width, 'y': 36.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('508c8db2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 30.1 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('409195b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 23.7 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('30969cb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 17.3 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('209aa4b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 8) / root._width, 'y': 10.9 / root._height}
-        size_hint: [4 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('109facb2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
-    Widget:
-        pos_hint: {'x': (root._width - 12) / root._width, 'y': 4.5 / root._height}
-        size_hint: [8 / root._width, 2.5 / root._height]
-        canvas.after:
-            Color:
-                rgba: utils.rgba('00a4b4b2')
-            Rectangle:
-                pos: self.pos
-                size: self.size
+    _radius: dp(7*app.scaleFactor)
+    canvas.before:
+        Color:
+            rgba: utils.rgba(T_FILL)
+        SmoothRoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self._radius or dp(7)]
+    canvas.after:
+        Color:
+            rgba: utils.rgba('#ffffff55')
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.25
+            size: dp(7*app.scaleFactor), dp(1)
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.50
+            size: dp(7*app.scaleFactor), dp(1)
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.75
+            size: dp(7*app.scaleFactor), dp(1)
+        Color:
+            rgba: utils.rgba('#ffffff2a')
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.125
+            size: dp(4*app.scaleFactor), dp(1)
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.375
+            size: dp(4*app.scaleFactor), dp(1)
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.625
+            size: dp(4*app.scaleFactor), dp(1)
+        Rectangle:
+            pos: self.x + dp(2), self.y + self.height*0.875
+            size: dp(4*app.scaleFactor), dp(1)
+        Color:
+            rgba: utils.rgba(T_STROKE_HI)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), self._radius or dp(7))

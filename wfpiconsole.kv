@@ -25,6 +25,7 @@
 ## =============================================================================
 ## Include required kv lang files
 ## =============================================================================
+#:include kvlang/theme.kv
 #:include kvlang/astro.kv
 #:include kvlang/barometer.kv
 #:include kvlang/forecast.kv
@@ -46,21 +47,27 @@
     id: CurrentConditions
     canvas.before:
         Color:
-            rgba: utils.rgba('000000ff')
+            rgba: utils.rgba(T_BG)
         Rectangle:
             pos: self.pos
             size: self.size
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            source: T_IMG + 'background.png'
     BoxLayout:
-        padding: ['2dp', '2dp', '2dp', '0dp']
-        spacing: '3dp'
+        padding: ['4dp', '4dp', '4dp', '4dp']
+        spacing: '5dp'
         orientation: 'vertical'
         id: panel_layout
         BoxLayout:
-            spacing: '4dp'
+            spacing: '5dp'
             orientation: 'vertical'
             id: row_layout
         BoxLayout:
-            spacing: '4dp'
+            spacing: '5dp'
             size_hint: (1, 31/444)
             BoxLayout:
                 id: button_one
@@ -89,13 +96,19 @@
     id: graphs
     canvas.before:
         Color:
-            rgba: utils.rgba('000000ff')
+            rgba: utils.rgba(T_BG)
         Rectangle:
             pos: self.pos
             size: self.size
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            source: T_IMG + 'background.png'
     BoxLayout:
-        padding: ['2dp', '2dp', '2dp', '0dp']
-        spacing: '3dp'
+        padding: ['4dp', '4dp', '4dp', '4dp']
+        spacing: '5dp'
         orientation: 'vertical'
         BoxLayout:
             spacing: '4dp'
@@ -113,7 +126,7 @@
                 BoxLayout:
                     id: graph_four
         BoxLayout:
-            spacing: '4dp'
+            spacing: '5dp'
             size_hint: (1, 31/444)
             BoxLayout:
                 id: button_one
@@ -141,15 +154,23 @@
 ## MAIN MENU
 ## =============================================================================
 <mainMenu>:
-    size_hint: (.8, .8)
+    size_hint: (.84, .84)
+    background_color: (0, 0, 0, 0)
+    overlay_color: (0.01, 0.02, 0.05, 0.72)
     canvas:
         Color:
-            rgba: 0,0,0,1
-        Rectangle:
+            rgba: utils.rgba(T_CARD)
+        SmoothRoundedRectangle:
             pos: self.pos
             size: self.size
+            radius: [dp(16*app.scaleFactor)]
+        Color:
+            rgba: utils.rgba(T_STROKE_HI)
+        SmoothLine:
+            width: dp(1)
+            rounded_rectangle: (self.x + dp(0.5), self.y + dp(0.5), self.width - dp(1), self.height - dp(1), dp(16*app.scaleFactor))
     GridLayout:
-        padding: dp(5)
+        padding: dp(10)
         cols: 1
         size_hint: None, None
         pos: root.pos
@@ -207,9 +228,11 @@
                             on_release: app.stop()
                         MenuButton:
                             text: 'Reboot'
+                            danger: True
                             on_release: app.reboot_system()
                         MenuButton:
                             text: 'Shutdown'
+                            danger: True
                             on_release: app.shutdown_system()
             MainMenuTab:
                 text: 'Station'

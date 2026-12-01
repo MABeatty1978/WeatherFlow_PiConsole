@@ -31,12 +31,12 @@
 
         canvas.after:
             Color:
-                rgb: .2, .2, .2
+                rgba: utils.rgba(T_DIVIDER)
             Rectangle:
                 pos: self.right - 1, self.y
                 size: 1, self.height
 
-    Button:
+    MenuButton:
         text: 'Close'
         id: button
         size_hint: None, None
@@ -54,12 +54,12 @@
     content: content
     canvas:
         Color:
-            rgba: 47 / 255., 167 / 255., 212 / 255., self.selected_alpha
+            rgba: utils.rgba(T_ACCENT)[:3] + [0.25 * self.selected_alpha]
         Rectangle:
             pos: self.x, self.y + 1
             size: self.size
         Color:
-            rgb: .2, .2, .2
+            rgba: utils.rgba(T_DIVIDER)
         Rectangle:
             pos: self.x, self.y - 2
             size: self.width, 1
@@ -71,8 +71,10 @@
             size_hint_x: .66
             id: labellayout
             markup: True
-            text: u'{0}\n[size={1}sp][color=999999]{2}[/color][/size]'.format(root.title or '', str(13*app.scaleFactor), root.desc or '')
+            text: u'{0}\n[size={1}sp][color={3}]{2}[/color][/size]'.format(root.title or '', str(13*app.scaleFactor), root.desc or '', T_MUTED)
             font_size: sp(15*app.scaleFactor)
+            font_name: 'fonts/Inter-Regular.ttf'
+            color: utils.rgba(T_TEXT)
             text_size: self.width - 32, None
 
         BoxLayout:
@@ -93,30 +95,83 @@
         text: root.title
         text_size: self.width - 32, None
         height: max(50, self.texture_size[1] + 20)
-        color: (.5, .5, .5, 1)
+        color: utils.rgba(T_ACCENT)
         font_size: sp(15*app.scaleFactor)
+        font_name: 'fonts/Inter-SemiBold.ttf'
 
         canvas.after:
             Color:
-                rgb: .2, .2, .2
+                rgba: utils.rgba(T_DIVIDER)
             Rectangle:
                 pos: self.x, self.y - 2
                 size: self.width, 1
 
 ## =============================================================================
+## SETTINGS SCREEN BACKGROUND
+## =============================================================================
+<SettingsWithSidebar>:
+    canvas.before:
+        Color:
+            rgba: utils.rgba(T_BG)
+        Rectangle:
+            pos: self.pos
+            size: self.size
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            source: T_IMG + 'background.png'
+
+## =============================================================================
+## CUSTOM SettingTitle (section headers inside a settings panel)
+## =============================================================================
+<-SettingTitle>:
+    text: self.title
+    text_size: self.width - 32, None
+    size_hint_y: None
+    height: max(dp(20), self.texture_size[1] + dp(20))
+    color: utils.rgba(T_MUTED)
+    font_size: sp(13*app.scaleFactor)
+    font_name: 'fonts/Inter-SemiBold.ttf'
+    canvas.before:
+        Color:
+            rgba: utils.rgba(T_DIVIDER)
+        Rectangle:
+            pos: self.x, self.y - 2
+            size: self.width, 1
+    canvas:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            texture: self.texture
+            size: self.texture_size
+            pos: int(self.center_x - self.texture_size[0] / 2.), int(self.center_y - self.texture_size[1] / 2.)
+
+## =============================================================================
 ## CUSTOM SettingSidebarLabel
 ## =============================================================================
-<SettingSidebarLabel>:
+<-SettingSidebarLabel>:
     size_hint: 1, None
     text_size: self.width - 32, None
     height: self.texture_size[1] + dp(20)
     font_size: sp(15*app.scaleFactor)
+    font_name: 'fonts/Inter-Medium.ttf'
+    color: utils.rgba(T_TEXT) if self.selected else utils.rgba(T_TEXT2)
     canvas.before:
         Color:
-            rgba: 47 / 255., 167 / 255., 212 / 255., int(self.selected)
+            rgba: utils.rgba(T_ACCENT_FILL) if self.selected else (0, 0, 0, 0)
+        SmoothRoundedRectangle:
+            pos: self.x + dp(4), self.y + dp(2)
+            size: self.width - dp(8), self.height - dp(4)
+            radius: [dp(T_RADIUS_SM)]
+    canvas:
+        Color:
+            rgba: 1, 1, 1, 1
         Rectangle:
-            pos: self.pos
-            size: self.size
+            texture: self.texture
+            size: self.texture_size
+            pos: int(self.center_x - self.texture_size[0] / 2.), int(self.center_y - self.texture_size[1] / 2.)
 
 ## =============================================================================
 ## CUSTOM SettingString
@@ -126,6 +181,8 @@
         text: root.value or ''
         pos: root.pos
         font_size: sp(15*app.scaleFactor)
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_ACCENT)
 
 ## =============================================================================
 ## CUSTOM SettingBoolean
@@ -145,6 +202,8 @@
         text: root.value or ''
         pos: root.pos
         font_size: sp(15*app.scaleFactor)
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_ACCENT)
 
 ## =============================================================================
 ## CUSTOM SettingPath
@@ -154,3 +213,5 @@
         text: root.value or ''
         pos: root.pos
         font_size: sp(15*app.scaleFactor)
+        font_name: 'fonts/Inter-Medium.ttf'
+        color: utils.rgba(T_ACCENT)

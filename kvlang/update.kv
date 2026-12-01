@@ -22,11 +22,13 @@
     size_hint: (None, 76/480)
     pos_hint: {'x': app.CurrentConditions.ids.panel_six.x/app.window.width, 'y': 2/app.window.height}
     width: app.CurrentConditions.ids.panel_six.size[0]
+    background_color: (0, 0, 0, 0)
     UpdateNotifBackground:
         _panelTitle: 'Update Available'
     RelativeLayout:
         BoldField:
-            text: 'Current version:'
+            color: utils.rgba(T_MUTED)
+            text: 'Current version'
             pos_hint: {'x': 0.03, 'y': 0.5}
             size_hint: (0.47, 14/76)
             text_size: self.size
@@ -36,16 +38,17 @@
             pos_hint: {'x': 0.5, 'y': 0.52}
             size_hint: (0.3, 14/76)
         BoldField:
-            text: 'Latest version:'
+            color: utils.rgba(T_MUTED)
+            text: 'Latest version'
             pos_hint: {'x': 0.03, 'y': 0.28}
             size_hint: (0.47, 14/76)
             text_size: self.size
             halign: 'left'
         BoldField:
-            text: '[color=9aba2fff]' + root.latest_ver + '[/color]'
+            text: '[color=' + T_GREEN + ']' + root.latest_ver + '[/color]'
             pos_hint: {'x': 0.5, 'y': 0.30}
             size_hint: (0.3, 14/76)
         BoldField:
-            text: 'Run: [font=fonts/Inter-BoldItalic.ttf][color=00a4b4ff]wfpiconsole update[/color][/font]'
+            text: '[color=' + T_MUTED + ']Run[/color]  [color=' + T_ACCENT + ']wfpiconsole update[/color]'
             pos_hint: {'x': 0, 'y': 0.08}
             size_hint: (1, 14/76)

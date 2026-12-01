@@ -1,0 +1,73 @@
+## WeatherFlow PiConsole: Raspberry Pi Python console for WeatherFlow Tempest
+## and Smart Home Weather stations.
+## Copyright (C) 2018-2025 Peter Davis
+
+## This program is free software: you can redistribute it and/or modify it under
+## the terms of the GNU General Public License as published by the Free Software
+## Foundation, either version 3 of the License, or (at your option) any later
+## version.
+
+## This program is distributed in the hope that it will be useful, but WITHOUT
+## ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+## FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+## details.
+
+## You should have received a copy of the GNU General Public License along with
+## this program. If not, see <http://www.gnu.org/licenses/>.
+
+## =============================================================================
+## THEME TOKENS
+## Single source of truth for the console colour palette. Every kv file refers
+## to these names, so the whole look can be re-tuned from this one place.
+## Colours are hex strings (#rrggbb or #rrggbbaa) for use with utils.rgba() and
+## with [color=...] markup.
+## =============================================================================
+
+## Surfaces
+#:set T_BG          '#070b13'
+#:set T_CARD        '#121a2a'
+#:set T_CARD_RAISED '#18223a'
+#:set T_STROKE      '#ffffff14'
+#:set T_STROKE_HI   '#ffffff24'
+#:set T_DIVIDER     '#ffffff10'
+#:set T_FILL        '#ffffff0b'
+#:set T_TRACK       '#24304a'
+
+## Text
+#:set T_TEXT        '#eef2f8'
+#:set T_TEXT2       '#b9c3d4'
+#:set T_MUTED       '#7d8aa2'
+#:set T_FAINT       '#4a5772'
+#:set T_ON_ACCENT   '#08101e'
+
+## Accents
+#:set T_ACCENT      '#4cc9f0'
+#:set T_COLD        '#4cc9f0'
+#:set T_WARM        '#ff7a59'
+#:set T_AMBER       '#ffb547'
+#:set T_GREEN       '#7bd88f'
+#:set T_VIOLET      '#a78bfa'
+#:set T_RED         '#ff5d6c'
+#:set T_MOON        '#e9e2c9'
+
+## Translucent accent fills (accent colour + alpha)
+#:set T_ACCENT_FILL '#4cc9f033'
+#:set T_ACCENT_LINE '#4cc9f099'
+#:set T_AMBER_FILL  '#ffb54726'
+#:set T_RED_FILL    '#ff5d6c26'
+
+## Geometry (multiplied by app.scaleFactor where used)
+#:set T_RADIUS      12
+#:set T_RADIUS_SM   9
+
+## Images
+#:set T_IMG         'icons/theme/'
+
+## "Feels like" category → indicator colour
+#:set T_FEELS {'ExtremelyCold': '#8b7cf6', 'FreezingCold': '#6aa8ff', 'VeryCold': '#4cc9f0', 'Cold': '#5fd4d0', 'Mild': '#7bd88f', 'Warm': '#ffd166', 'Hot': '#ffb547', 'VeryHot': '#ff7a59', 'ExtremelyHot': '#ff5d6c'}
+
+## Cardinal direction → bearing in degrees
+#:set T_BEARING {'N': 0, 'NNE': 22.5, 'NE': 45, 'ENE': 67.5, 'E': 90, 'ESE': 112.5, 'SE': 135, 'SSE': 157.5, 'S': 180, 'SSW': 202.5, 'SW': 225, 'WSW': 247.5, 'W': 270, 'WNW': 292.5, 'NW': 315, 'NNW': 337.5}
+
+## Beaufort force → badge colour
+#:set T_BEAUFORT ['#7d8aa2', '#7bd88f', '#7bd88f', '#7bd88f', '#4cc9f0', '#4cc9f0', '#ffd166', '#ffb547', '#ff7a59', '#ff7a59', '#ff5d6c', '#ff5d6c', '#ff5d6c']

@@ -22,100 +22,150 @@
 
     ## Panel background and title
     PanelBackground:
-        _panelTitle: 'Wind Speed'
+        _panelTitle: 'Wind'
+        _accent: T_ACCENT
         _panelStatus: app.CurrentConditions.Status['sky_last_sample'] if app.config['Station']['SkyID'] else app.CurrentConditions.Status['tempest_last_sample']
 
-    ## Rapid Wind wind speed and direction
+    ## Rapid Wind compass. The pointer image is rotated on the GPU to match the
+    ## animated rapidWindDir property
     wind_rose:
         Image:
-            source: 'icons/windRose/icons/' + str(round(root.rapidWindDir)) + app.scaleSuffix
+            source: T_IMG + 'compass_pointer.png'
             pos_hint: {'x': 0, 'y': 0}
             size_hint: (1, 1)
             fit_mode: 'fill'
-
-    ## Current average wind speed
-    LargeField:
-        text: app.CurrentConditions.Obs['WindSpd'][0]
-        pos_hint: {'x': 3/262, 'y': 95/202}
-        size_hint_x: (60/262)
-    MediumField:
-        text: app.CurrentConditions.Obs['WindSpd'][1]
-        pos_hint: {'x': 3/262, 'y': 78/202}
-        size_hint_x: (60/262)
+            mipmap: True
+            opacity: 0 if app.CurrentConditions.Obs['rapidDir'][0] == '-' else 1
+            canvas.before:
+                PushMatrix
+                Rotate:
+                    angle: -root.rapidWindDir
+                    origin: self.center
+            canvas.after:
+                PopMatrix
 
     ## Daily averaged wind speed
     SmallField:
-        text: 'Avg [color=ff8837ff]' + app.CurrentConditions.Obs['AvgWind'][0] + '[/color] ' + app.CurrentConditions.Obs['AvgWind'][1]
-        pos_hint: {'x': 3/262, 'y': 164/202}
-        size_hint_x: (101/262)
-    SmallField:
-        text: 'Wind'
-        pos_hint: {'x': 3/262, 'y': 147/202}
-        size_hint_x: (101/262)
-
-    ## Current wind gust
-    LargeField:
-        text: app.CurrentConditions.Obs['WindGust'][0]
-        pos_hint: {'x': 201/262, 'y': 95/202}
-        size_hint_x: (60/262)
-    MediumField:
-        text: app.CurrentConditions.Obs['WindGust'][1]
-        pos_hint: {'x': 201/262, 'y': 78/202}
-        size_hint_x: (60/262)
-
-    ## Maximum wind gust
-    SmallField:
-        text: 'Max [color=ff8837ff]' + app.CurrentConditions.Obs['MaxGust'][0] + '[/color] ' + app.CurrentConditions.Obs['MaxGust'][1]
-        pos_hint: {'x': 159/262, 'y': 164/202}
-        size_hint_x: (101/262)
-    SmallField:
-        text: 'Gust'
-        pos_hint: {'x': 159/262, 'y': 147/202}
-        size_hint_x: (101/262)
-
-    ## Current Beaufort scale text and icon
-    Image:
-        source: 'icons/windSpd/' + root.windSpdIcon + app.scaleSuffix
-        pos_hint: {'x': 18/262, 'y': 28/202}
-        size_hint: (30/262, 30/202)
-        fit_mode: 'contain'
-    SmallField:
-        text: app.CurrentConditions.Obs['WindSpd'][4]
-        pos_hint: {'x': 6/262, 'y': 6/202}
-        size_hint: (126/262, 17/202)
+        text: '[color=' + T_MUTED + ']Avg[/color]  ' + app.CurrentConditions.Obs['AvgWind'][0] + ' [size=' + str(int(self.font_size*0.85)) + '][color=' + T_MUTED + ']' + app.CurrentConditions.Obs['AvgWind'][1] + '[/color][/size]'
+        pos_hint: {'x': 12/262, 'y': 160/202}
+        size_hint: (100/262, 14/202)
         text_size: self.size
         halign: 'left'
 
-    ## Current average wind direction
-    Image:
-        source: 'icons/windDir/' + root.windDirIcon + app.scaleSuffix
-        pos_hint: {'x': 216/262, 'y': 28/202}
-        size_hint: (30/262, 30/202)
-        fit_mode: 'contain'
+    ## Maximum wind gust
     SmallField:
-        text: 'Direction: [color=9aba2fff]' + app.CurrentConditions.Obs['WindDir'][0] + app.CurrentConditions.Obs['WindDir'][1] + '[/color]'
-        pos_hint: {'x': 119/262, 'y': 6/202}
-        size_hint: (135/262, 17/202)
+        text: '[color=' + T_MUTED + ']Max[/color]  ' + app.CurrentConditions.Obs['MaxGust'][0] + ' [size=' + str(int(self.font_size*0.85)) + '][color=' + T_MUTED + ']' + app.CurrentConditions.Obs['MaxGust'][1] + '[/color][/size]'
+        pos_hint: {'x': 150/262, 'y': 160/202}
+        size_hint: (100/262, 14/202)
         text_size: self.size
         halign: 'right'
 
+    ## Current average wind speed
+    TitleField:
+        text: 'Speed'
+        pos_hint: {'x': 2/262, 'y': 126/202}
+        size_hint_x: (62/262)
+    LargeField:
+        text: app.CurrentConditions.Obs['WindSpd'][0]
+        pos_hint: {'x': 2/262, 'y': 96/202}
+        size_hint_x: (62/262)
+    UnitField:
+        text: app.CurrentConditions.Obs['WindSpd'][1]
+        pos_hint: {'x': 2/262, 'y': 82/202}
+        size_hint_x: (62/262)
+
+    ## Current wind gust
+    TitleField:
+        text: 'Gust'
+        pos_hint: {'x': 198/262, 'y': 126/202}
+        size_hint_x: (62/262)
+    LargeField:
+        text: app.CurrentConditions.Obs['WindGust'][0]
+        pos_hint: {'x': 198/262, 'y': 96/202}
+        size_hint_x: (62/262)
+    UnitField:
+        text: app.CurrentConditions.Obs['WindGust'][1]
+        pos_hint: {'x': 198/262, 'y': 82/202}
+        size_hint_x: (62/262)
+
     ## Rapid wind direction in degrees
-    MediumField:
+    SmallField:
         text: app.CurrentConditions.Obs['rapidDir'][0] + app.CurrentConditions.Obs['rapidDir'][1]
-        pos_hint: {'x': 102/262, 'y': 116/202}
-        size_hint_x: (60/262)
+        pos_hint: {'x': 92/262, 'y': 108/202}
+        size_hint_x: (78/262)
 
     ## Rapid wind speed
-    MediumField:
-        text: app.CurrentConditions.Obs['rapidSpd'][0] + ' [size=' + str(int(self.font_size*0.8)) + ']' + app.CurrentConditions.Obs['rapidSpd'][1] + '[/size]'
-        pos_hint: {'x': 92/262, 'y': 89/202}
-        size_hint_x: (80/262)
+    LargeField:
+        font_size: dp(25*app.scaleFactor)
+        text: app.CurrentConditions.Obs['rapidSpd'][0] + ' [size=' + str(int(self.font_size*0.5)) + '][font=fonts/Inter-Medium.ttf][color=' + T_MUTED + ']' + app.CurrentConditions.Obs['rapidSpd'][1] + '[/color][/font][/size]'
+        pos_hint: {'x': 86/262, 'y': 81/202}
+        size_hint: (90/262, 25/202)
 
     ## Rapid wind direction text
     SmallField:
+        font_size: dp(12*app.scaleFactor)
         text: app.CurrentConditions.Obs['rapidDir'][3]
-        pos_hint: {'x': 92/262, 'y': 65.5/202}
-        size_hint_x: (80/262)
+        pos_hint: {'x': 86/262, 'y': 65/202}
+        size_hint_x: (90/262)
+
+    ## Current Beaufort scale badge and text
+    Label:
+        text: root.windSpdIcon if root.windSpdIcon.isdigit() else '-'
+        font_name: 'fonts/Inter-SemiBold.ttf'
+        font_size: dp(11*app.scaleFactor)
+        color: utils.rgba(T_BEAUFORT[int(root.windSpdIcon)]) if root.windSpdIcon.isdigit() and int(root.windSpdIcon) < len(T_BEAUFORT) else utils.rgba(T_MUTED)
+        pos_hint: {'x': 9/262, 'y': 6/202}
+        size_hint: (20/262, 20/202)
+        canvas.before:
+            Color:
+                rgba: list(self.color[:3]) + [0.16]
+            SmoothEllipse:
+                pos: self.center_x - min(self.width, self.height)/2, self.center_y - min(self.width, self.height)/2
+                size: min(self.width, self.height), min(self.width, self.height)
+            Color:
+                rgba: list(self.color[:3]) + [0.7]
+            SmoothLine:
+                width: dp(1)
+                circle: (self.center_x, self.center_y, min(self.width, self.height)/2 - dp(0.5))
+    SmallField:
+        text: app.CurrentConditions.Obs['WindSpd'][4]
+        pos_hint: {'x': 34/262, 'y': 9/202}
+        size_hint: (128/262, 14/202)
+        text_size: self.size
+        halign: 'left'
+        shorten: True
+        shorten_from: 'right'
+
+    ## Current average wind direction text and mini dial
+    SmallField:
+        text: '[color=' + T_MUTED + ']Dir[/color]  ' + app.CurrentConditions.Obs['WindDir'][0] + app.CurrentConditions.Obs['WindDir'][1]
+        pos_hint: {'x': 162/262, 'y': 9/202}
+        size_hint: (66/262, 14/202)
+        text_size: self.size
+        halign: 'right'
+    Widget:
+        pos_hint: {'x': 233/262, 'y': 6/202}
+        size_hint: (20/262, 20/202)
+        canvas:
+            Color:
+                rgba: utils.rgba(T_TRACK)
+            SmoothLine:
+                width: dp(1.2)
+                circle: (self.center_x, self.center_y, min(self.width, self.height)/2 - dp(0.6))
+    Image:
+        source: T_IMG + 'mini_pointer.png'
+        pos_hint: {'x': 233/262, 'y': 6/202}
+        size_hint: (20/262, 20/202)
+        fit_mode: 'contain'
+        mipmap: True
+        opacity: 1 if root.windDirIcon in T_BEARING else 0
+        canvas.before:
+            PushMatrix
+            Rotate:
+                angle: -T_BEARING.get(root.windDirIcon, 0)
+                origin: self.center
+        canvas.after:
+            PopMatrix
 
 <WindSpeedButton>:
     PanelButton:

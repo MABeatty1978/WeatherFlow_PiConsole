@@ -23,91 +23,104 @@
     ## Panel background and title
     PanelBackground:
         _panelTitle: 'Barometer'
+        _accent: T_VIOLET
         _panelStatus: app.CurrentConditions.Status['out_air_last_sample'] if app.config['Station']['OutAirID'] else app.CurrentConditions.Status['tempest_last_sample']
 
-    ## Barometer dial and current pressure arrow
+    ## Barometer dial and current pressure knob. barometer_arrow holds the sea
+    ## level pressure in mb clamped to 950-1050, which maps to -90..+90 degrees
     barometer_dial:
         id: barometer_dial
         Image:
-            source: 'icons/barometer/' + root.barometer_arrow + app.scaleSuffix
-            pos_hint: {'x': 0, 'y': 0.5}
-            size_hint: (1, 0.5)
+            source: T_IMG + 'gauge_knob.png'
+            pos_hint: {'x': 0, 'y': 0}
+            size_hint: (1, 1)
             fit_mode: 'fill'
+            mipmap: True
+            opacity: 0 if root.barometer_arrow == '-' else 1
+            canvas.before:
+                PushMatrix
+                Rotate:
+                    angle: 0 if root.barometer_arrow == '-' else 90 - (float(root.barometer_arrow) - 950) * 1.8
+                    origin: self.center
+            canvas.after:
+                PopMatrix
 
-    ## Maximum and minimum pressure on pressure dial
-    TitleField:
+    ## Maximum and minimum pressure at the ends of the dial
+    UnitField:
         text: root.barometer_min
-        #pos_hint: {'x': 29/262, 'y': 4/202}
-        pos_hint: {'y': 4/202}
+        pos_hint: {'y': 3/202}
         size_hint_x: (40/262)
-        x: root.ids.barometer_dial.x+(root.ids.barometer_dial._width*app.scaleFactor) - self.width/2
-    TitleField:
+        x: root.ids.barometer_dial.center_x - root.ids.barometer_dial._arc_radius*root.ids.barometer_dial.width - self.width/2
+    UnitField:
         text: root.barometer_max
-        #pos_hint: {'x': 191/262, 'y': 4/202}
-        pos_hint: {'y': 4/202}
+        pos_hint: {'y': 3/202}
         size_hint_x: (40/262)
-        x: root.ids.barometer_dial.right-(root.ids.barometer_dial._width*app.scaleFactor) - self.width/2
+        x: root.ids.barometer_dial.center_x + root.ids.barometer_dial._arc_radius*root.ids.barometer_dial.width - self.width/2
 
     ## Current pressure
     TitleField:
-        text: 'SLP'
-        pos_hint: {'x': 80/262, 'y': 64/202}
+        text: 'Sea Level'
+        pos_hint: {'x': 80/262, 'y': 60/202}
         size_hint_x: (100/262)
     LargeField:
         text: app.CurrentConditions.Obs['SLP'][0]
-        pos_hint: {'x': 80/262, 'y': 35/202}
+        pos_hint: {'x': 80/262, 'y': 31/202}
         size_hint_x: (100/262)
-    SmallField:
+    UnitField:
         text: app.CurrentConditions.Obs['SLP'][1]
         pos_hint: {'x': 80/262, 'y': 17/202}
         size_hint_x: (100/262)
 
-    ## Current pressure trend
-    TitleField:
-        text: 'Trend'
-        pos_hint: {'x': 155/262, 'y': 166/202}
-        size_hint_x: (96/262)
-    SmallField:
-        text: app.CurrentConditions.Obs['SLPTrend'][2]
-        pos_hint: {'x': 155/262, 'y': 148/202}
-        size_hint_x: (96/262)
-    SmallField:
-        text: app.CurrentConditions.Obs['SLPTrend'][0] + app.CurrentConditions.Obs['SLPTrend'][1]
-        pos_hint: {'x': 155/262, 'y': 129/202}
-        size_hint_x: (96/262)
-
     ## 24 Hour pressure low
     TitleField:
         text: 'Low'
-        pos_hint: {'x': 3/262, 'y': 166/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 4/262, 'y': 160/202}
+        size_hint_x: (80/262)
     SmallField:
-        text: '[color=00a4b4ff]' + app.CurrentConditions.Obs['SLPMin'][0] + '[/color]'
-        pos_hint: {'x': 3/262, 'y': 148/202}
-        size_hint_x: (70/262)
-    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        text: '[color=' + T_COLD + ']' + app.CurrentConditions.Obs['SLPMin'][0] + '[/color]'
+        pos_hint: {'x': 4/262, 'y': 143/202}
+        size_hint_x: (80/262)
+    UnitField:
         text: app.CurrentConditions.Obs['SLPMin'][2]
-        pos_hint: {'x': 3/262, 'y': 129/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 4/262, 'y': 128/202}
+        size_hint_x: (80/262)
 
     ## 24 Hour pressure high
     TitleField:
         text: 'High'
-        pos_hint: {'x': 73/262, 'y': 166/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 91/262, 'y': 160/202}
+        size_hint_x: (80/262)
     SmallField:
-        text: '[color=f05e40ff]' + app.CurrentConditions.Obs['SLPMax'][0] + '[/color]'
-        pos_hint: {'x': 73/262, 'y': 148/202}
-        size_hint_x: (70/262)
-    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        text: '[color=' + T_WARM + ']' + app.CurrentConditions.Obs['SLPMax'][0] + '[/color]'
+        pos_hint: {'x': 91/262, 'y': 143/202}
+        size_hint_x: (80/262)
+    UnitField:
         text: app.CurrentConditions.Obs['SLPMax'][2]
-        pos_hint: {'x': 73/262, 'y': 129/202}
-        size_hint_x: (70/262)
+        pos_hint: {'x': 91/262, 'y': 128/202}
+        size_hint_x: (80/262)
+
+    ## Current pressure trend
+    TitleField:
+        text: 'Trend'
+        pos_hint: {'x': 178/262, 'y': 160/202}
+        size_hint_x: (80/262)
+    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        text: app.CurrentConditions.Obs['SLPTrend'][2]
+        pos_hint: {'x': 178/262, 'y': 143/202}
+        size_hint_x: (80/262)
+    UnitField:
+        text: app.CurrentConditions.Obs['SLPTrend'][0] + app.CurrentConditions.Obs['SLPTrend'][1]
+        pos_hint: {'x': 178/262, 'y': 128/202}
+        size_hint_x: (80/262)
 
     ## Weather tendency
     SmallField:
         text: app.CurrentConditions.Obs['SLPTrend'][3]
-        pos_hint: {'x': 21/262, 'y': 109/202}
+        color: utils.rgba(T_TEXT)
+        pos_hint: {'x': 21/262, 'y': 106/202}
         size_hint_x: (220/262)
 
 <BarometerButton>:

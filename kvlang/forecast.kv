@@ -23,75 +23,103 @@
     ## Panel background and title
     PanelBackground:
         _panelTitle: 'Forecast'
+        _accent: T_ACCENT
 
-    ## Forecast Conditions
-    TitleField:
-        text: 'Conditions'
-        pos_hint: {'x': 18/262, 'y': 166/202}
-        size_hint_x: 77/262
+    ## Forecast icon
     Image:
         source: 'icons/weather/' + self.parent.forecastIcon + app.scaleSuffix
-        pos_hint: {'x': 18/262, 'y': 83/202}
-        size_hint: (77/262, 80/202)
+        pos_hint: {'x': 10/262, 'y': 92/202}
+        size_hint: (84/262, 84/202)
         fit_mode: 'contain'
+
+    ## Forecast temperature with daily high and low
+    LargeField:
+        text: app.CurrentConditions.Met['Temp'][0] + '[size=' + str(int(self.font_size*0.6)) + '][color=' + T_MUTED + ']' + app.CurrentConditions.Met['Temp'][1] + '[/color][/size]'
+        pos_hint: {'x': 104/262, 'y': 142/202}
+        size_hint: (80/262, 30/202)
+        text_size: self.size
+        halign: 'left'
+    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        text: '[color=' + T_WARM + ']H[/color]  ' + app.CurrentConditions.Met['highTemp'][0] + app.CurrentConditions.Met['highTemp'][1]
+        color: utils.rgba(T_TEXT)
+        pos_hint: {'x': 184/262, 'y': 158/202}
+        size_hint: (70/262, 14/202)
+        text_size: self.size
+        halign: 'left'
+    SmallField:
+        font_name: 'fonts/Inter-Medium.ttf'
+        text: '[color=' + T_COLD + ']L[/color]  ' + app.CurrentConditions.Met['lowTemp'][0] + app.CurrentConditions.Met['lowTemp'][1]
+        color: utils.rgba(T_TEXT)
+        pos_hint: {'x': 184/262, 'y': 142/202}
+        size_hint: (70/262, 14/202)
+        text_size: self.size
+        halign: 'left'
+
+    ## Forecast conditions
     SmallMultilineField:
         text: app.CurrentConditions.Met['Conditions']
-        pos_hint: {'x': 110/262, 'y': 80/202}
-        size_hint: (132/262, 62/202)
+        color: utils.rgba(T_TEXT)
+        pos_hint: {'x': 104/262, 'y': 96/202}
+        size_hint: (150/262, 42/202)
         halign: 'left'
-        line_height: 1.2
+        valign: 'top'
+        line_height: 1.1
 
-    ## Forecast status
+    ## Forecast status (shown when the forecast is unavailable)
     BoldMultilineField:
         text: app.CurrentConditions.Met['Status']
-        pos_hint: {'x': 0/262, 'y': 97/202}
-        size_hint: (262/262, 35/202)
+        color: utils.rgba(T_AMBER)
+        pos_hint: {'x': 104/262, 'y': 96/202}
+        size_hint: (150/262, 42/202)
+        halign: 'left'
 
-    ## Forecast windspeed
-    TitleField:
-        text: 'Wind Speed'
-        pos_hint: {'x': 132/262, 'y': 166/202}
-        size_hint_x: 110/262
-    MediumField:
-        text: app.CurrentConditions.Met['WindSpd'][0] + ' ' + app.CurrentConditions.Met['WindSpd'][1] + ' ' + app.CurrentConditions.Met['WindDir'][0]
-        pos_hint: {'x': 132/262, 'y': 145/202}
-        size_hint_x: (110/262)
+    ## Divider between headline and detail rows
+    Divider:
+        pos_hint: {'x': 14/262, 'y': 84/202}
+        size_hint_x: 234/262
 
-    ## Forecast temperature
+    ## Forecast wind speed and direction
     TitleField:
-        text: 'Temperature'
-        pos_hint: {'x': 5/262, 'y': 65/202}
-        size_hint_x: (125/262)
+        text: 'Wind'
+        pos_hint: {'x': 4/262, 'y': 58/202}
+        size_hint_x: (84/262)
     MediumField:
-        text: app.CurrentConditions.Met['Temp'][0] + app.CurrentConditions.Met['Temp'][1]
-        pos_hint: {'x': 5/262, 'y': 43/202}
-        size_hint_x: (125/262)
-    SmallField:
-        pos_hint: {'x': 5/262, 'y': 25/202}
-        size_hint_x: (125/262)
-        text: '[color=00a4b4ff][font=fonts/Inter-Bold.ttf]L: [/font]' + app.CurrentConditions.Met['lowTemp'][0]  + app.CurrentConditions.Met['lowTemp'][1]  + '[/color]' + '  ' + '[color=f05e40ff][font=fonts/Inter-Bold.ttf]H: [/font]' + app.CurrentConditions.Met['highTemp'][0] + app.CurrentConditions.Met['highTemp'][1] + '[/color]'
+        text: app.CurrentConditions.Met['WindSpd'][0] + '[size=' + str(int(self.font_size*0.7)) + '][color=' + T_MUTED + '] ' + app.CurrentConditions.Met['WindSpd'][1] + '[/color][/size]'
+        pos_hint: {'x': 4/262, 'y': 36/202}
+        size_hint_x: (84/262)
+    UnitField:
+        text: app.CurrentConditions.Met['WindDir'][0]
+        pos_hint: {'x': 4/262, 'y': 20/202}
+        size_hint_x: (84/262)
 
     ## Forecast rain/snowfall
     TitleField:
         text: app.CurrentConditions.Met['PrecipType']
-        pos_hint: {'x': 152/262, 'y': 65/202}
-        size_hint_x: (100/262)
+        pos_hint: {'x': 89/262, 'y': 58/202}
+        size_hint_x: (84/262)
     MediumField:
-        text: app.CurrentConditions.Met['PrecipPercnt'][0] + app.CurrentConditions.Met['PrecipPercnt'][1]
-        pos_hint: {'x': 152/262, 'y': 43/202}
-        size_hint_x: (100/262)
-    SmallField:
-        text: '[color=ffffffff]Daily[/color]: ' + app.CurrentConditions.Met['PrecipDay'][0] + app.CurrentConditions.Met['PrecipDay'][1]
-        pos_hint: {'x': 152/262, 'y': 25/202}
-        size_hint_x: (100/262)
+        text: app.CurrentConditions.Met['PrecipPercnt'][0] + '[size=' + str(int(self.font_size*0.7)) + '][color=' + T_MUTED + ']' + app.CurrentConditions.Met['PrecipPercnt'][1] + '[/color][/size]'
+        pos_hint: {'x': 89/262, 'y': 36/202}
+        size_hint_x: (84/262)
+    UnitField:
+        text: 'Daily ' + app.CurrentConditions.Met['PrecipDay'][0] + app.CurrentConditions.Met['PrecipDay'][1]
+        pos_hint: {'x': 89/262, 'y': 20/202}
+        size_hint_x: (84/262)
 
     ## Forecast valid time
-    SmallField:
-        text: 'Forecast for ' + app.CurrentConditions.Met['Valid']
-        pos_hint: {'x': 5/262, 'y': 2/202}
-        size_hint: (252/262, 17/202)
-        text_size: self.size
-        halign: 'right'
+    TitleField:
+        text: 'Valid'
+        pos_hint: {'x': 174/262, 'y': 58/202}
+        size_hint_x: (84/262)
+    MediumField:
+        text: app.CurrentConditions.Met['Valid']
+        pos_hint: {'x': 174/262, 'y': 36/202}
+        size_hint_x: (84/262)
+    UnitField:
+        text: 'forecast hour'
+        pos_hint: {'x': 174/262, 'y': 20/202}
+        size_hint_x: (84/262)
 
 <ForecastButton>:
     PanelButton:
@@ -105,19 +133,26 @@
 
     ## Panel background and title
     PanelBackground:
-        _panelTitle: 'Sager'
+        _panelTitle: 'Sager Forecast'
+        _accent: T_VIOLET
 
     ## Sager Weathercaster forecast
     MediumMultilineField:
         text: app.CurrentConditions.Sager['Forecast']
-        pos_hint: {'x': 5/262, 'y': 21/202}
-        size_hint: (252/262, 157/202)
+        pos_hint: {'x': 14/262, 'y': 30/202}
+        size_hint: (234/262, 146/202)
+
+    ## Divider above the issue time
+    Divider:
+        pos_hint: {'x': 14/262, 'y': 26/202}
+        size_hint_x: 234/262
 
     ## Forecast issue time
     SmallField:
-        text: 'Forecast issued: ' + app.CurrentConditions.Sager['Issued']
-        pos_hint: {'x': 5/262, 'y': 2/202}
-        size_hint: (252/262, 17/202)
+        font_size: dp(12*app.scaleFactor)
+        text: '[color=' + T_MUTED + ']Issued[/color]  ' + app.CurrentConditions.Sager['Issued']
+        pos_hint: {'x': 14/262, 'y': 7/202}
+        size_hint: (234/262, 14/202)
         text_size: self.size
         halign: 'right'
 
